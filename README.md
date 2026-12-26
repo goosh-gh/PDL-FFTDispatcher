@@ -59,6 +59,9 @@ the pdl backend croaks rather than calling PDL::FFT on lengths 157464 and
 initial `$BACKEND` from `PDL_FFTDISPATCHER_BACKEND` (in child perls). Without
 PDL::FFTW3 the fftw3 cases are skipped and the rest pass.
 
+`t/pdldoc.t` checks that every public function has a description for `help`
+and `apropos` of the PDL shell.
+
 ## License
 
 Same terms as Perl itself.

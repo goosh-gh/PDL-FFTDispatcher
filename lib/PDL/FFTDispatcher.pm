@@ -336,38 +336,106 @@ Assigning C<$BACKEND> in the code overrides it.
 
 =head1 FUNCTIONS
 
-=head2 fft_c2c($z, $rank), ifft_c2c($Z, $rank)
+=head2 fft_c2c
 
-Complex to complex. Real input is taken as complex with zero imaginary part.
-With C<< $z->inplace >> and complex input, the transform is written into
-C<$z> itself and C<$z> is returned.
+=for ref
 
-=head2 fft_r2c($x, $rank), ifft_c2r($X, $rank, $n0)
+Complex FFT over the first C<$rank> dims, unscaled.
 
-Real to complex and back. C<$n0> (the length of dim 0 of the real array)
-defaults to 2*(dim 0 of $X - 1); pass it when it is odd. The imaginary parts
-of the zero-frequency term (and of the n0/2 term when n0 is even) are
-ignored.
+    my $Z = fft_c2c($z, $rank);
+    $z->inplace->fft_c2c($rank);
 
-=head2 fft_inplace($re, $im), ifft_inplace($re, $im)
+Real input is taken as complex with zero imaginary part. With
+C<< $z->inplace >> and complex input, the transform is written into C<$z>
+itself and C<$z> is returned.
 
-Complex FFT along dim 0 of a real part and an imaginary part, in place, with
-the conventions of PDL::FFT::fft and PDL::FFT::ifft.
+=head2 ifft_c2c
 
-=head2 fft_backend(\@lengths, float => 0|1)
+=for ref
 
-The library (C<'PDL::PocketFFT'>, C<'PDL::FFTW3'> or C<'PDL::FFT'>) that
-transforms these lengths under the current C<$BACKEND>.
+Inverse complex FFT over the first C<$rank> dims, scaled by 1/(n0*n1*...).
 
-=head2 fft_ok($n)
+    my $z = ifft_c2c($Z, $rank);
+    $Z->inplace->ifft_c2c($rank);
 
-True when PDL::FFT transforms length C<$n> correctly: its fftn.c writes the
-factors of C<$n> into an array of 11 entries without a bounds check, and for
-longer factor lists it aborts the process or returns the input unchanged.
+Real input and C<inplace> are handled as by L</fft_c2c>.
 
-=head2 fft_len($n)
+=head2 fft_r2c
 
-The smallest length C<< >= $n >> with no prime factor other than 2, 3 and 5
-that every backend, PDL::FFT included, transforms correctly.
+=for ref
+
+FFT of real data over the first C<$rank> dims, giving the n0/2+1 non-negative frequencies of dim 0.
+
+    my $X = fft_r2c($x, $rank);
+
+Complex input is an error.
+
+=head2 ifft_c2r
+
+=for ref
+
+Inverse of C<fft_r2c>: real data from the n0/2+1 non-negative frequencies of dim 0.
+
+    my $x = ifft_c2r($X, $rank);
+    my $x = ifft_c2r($X, $rank, $n0);
+
+C<$n0> (the length of dim 0 of the real array) defaults to 2*(dim 0 of
+C<$X> - 1); pass it when it is odd. The imaginary parts of the
+zero-frequency term (and of the n0/2 term when n0 is even) are ignored.
+
+=head2 fft_inplace
+
+=for ref
+
+Complex FFT along dim 0 of a real part and an imaginary part, in place.
+
+    fft_inplace($re, $im);
+
+The conventions are those of PDL::FFT::fft.
+
+=head2 ifft_inplace
+
+=for ref
+
+Inverse complex FFT along dim 0 of a real part and an imaginary part, in place.
+
+    ifft_inplace($re, $im);
+
+The conventions are those of PDL::FFT::ifft.
+
+=head2 fft_backend
+
+=for ref
+
+The name of the library that transforms the given lengths under the current C<$BACKEND>.
+
+    my $lib = fft_backend($n);
+    my $lib = fft_backend(\@lengths, float => 1);
+
+Returns C<'PDL::PocketFFT'>, C<'PDL::FFTW3'> or C<'PDL::FFT'>. C<< float => 1 >>
+asks for float or cfloat data. Croaks when the chosen library is not
+installed or cannot transform one of the lengths.
+
+=head2 fft_ok
+
+=for ref
+
+True when PDL::FFT transforms length C<$n> correctly.
+
+    print "ok\n" if fft_ok($n);
+
+Its fftn.c writes the factors of C<$n> into an array of 11 entries without a
+bounds check, and for longer factor lists it aborts the process or returns
+the input unchanged.
+
+=head2 fft_len
+
+=for ref
+
+The smallest length C<< >= $n >> with prime factors 2, 3 and 5 only that every backend transforms correctly.
+
+    my $len = fft_len($n);
+
+PDL::FFT is included.
 
 =cut
